@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Style Never Stops" />
+  <meta name="theme-color" content="#111214" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Style Never Stops — App de Moda</title>
+  <script>
+    try {
+      if ((window.localStorage.getItem('sns_user_name_v1') || '').trim()) {
+        document.documentElement.classList.add('has-user-name');
+      }
+    } catch (_err) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Tokens visuales base */
+    :root {
+      --bg-app: #f4f5f7;
+      --surface: #ffffff;
+      --ink: #111214;
+      --muted: #6b7280;
+      --tab-index: 0;
+      --nav-slot-size: 48px;
+      --nav-gap: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #000000;
+      color: var(--ink);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Portada edge-to-edge ocupando 100% del viewport real */
+    .welcome-edge {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-right: max(1.5rem, env(safe-area-inset-right));
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+      padding-left: max(1.5rem, env(safe-area-inset-left));
+    }
+
+    /* Safe areas para la pantalla principal */
+    .home-safe-top {
+      padding-top: calc(16px + env(safe-area-inset-top));
+      padding-right: max(1rem, env(safe-area-inset-right));
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-bottom: calc(142px + env(safe-area-inset-bottom));
+    }
+
+    /* Barra de categorías edge-to-edge: compensa el padding lateral de .home-safe-top */
+    .category-bleed {
+      margin-left: calc(max(1rem, env(safe-area-inset-left)) * -1);
+      margin-right: calc(max(1rem, env(safe-area-inset-right)) * -1);
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+    }
+
+    .nav-safe-bottom {
+      bottom: calc(36px + env(safe-area-inset-bottom));
+    }
+
+    /* Pantallas y transición lateral deslizante */
+    .screen {
+      display: none;
+      width: 100%;
+      min-height: 100dvh;
+      transition:
+        transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Sin transform ni will-change en reposo para preservar position: fixed en hijos directos de body */
+    .screen.is-active {
+      display: flex;
+      flex-direction: column;
+      transform: none;
+      will-change: auto;
+      opacity: 1;
+    }
+
+    .screen.is-animating {
+      display: flex;
+      flex-direction: column;
+      will-change: transform, opacity;
+    }
+
+    .screen.slide-out-left {
+      transform: translate3d(-100%, 0, 0);
+      opacity: 0.72;
+    }
+
+    .screen.slide-in-from-right {
+      transform: translate3d(16%, 0, 0);
+      opacity: 0;
+    }
+
+    .screen.slide-out-right {
+      transform: translate3d(18%, 0, 0);
+      opacity: 0;
+    }
+
+    .screen.slide-in-from-left {
+      transform: translate3d(-100%, 0, 0);
+      opacity: 0.72;
+    }
+
+    .screen.no-transition {
+      transition: none !important;
+    }
+
+    /* Respaldo degradado oscuro si falla la imagen de portada */
+    .welcome-fallback {
+      background:
+        radial-gradient(circle at 50% 22%, rgba(255, 255, 255, 0.14) 0%, rgba(17, 18, 20, 0) 55%),
+        linear-gradient(180deg, #1b222c 0%, #14161a 55%, #0c0d10 100%);
+    }
+
+    .hero-scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(17, 18, 20, 0.08) 0%,
+        rgba(17, 18, 20, 0.18) 48%,
+        rgba(17, 18, 20, 0.72) 80%,
+        rgba(17, 18, 20, 0.92) 100%
+      );
+    }
+
+    /* Cursor parpadeante de máquina de escribir */
+    .typewriter-cursor {
+      display: inline-block;
+      margin-left: 2px;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.95);
+      animation: blinkCursor 0.85s steps(1, end) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Barra inferior flotante FIJA (hija directa de <body>) */
+    .nav-shell {
+      position: fixed;
+      left: 50%;
+      bottom: calc(36px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 40;
+      display: none;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      padding: 6px;
+      border: 1px solid rgba(17, 18, 20, 0.09);
+      box-shadow: 0 14px 34px rgba(17, 18, 20, 0.16);
+      pointer-events: auto;
+    }
+
+    .nav-shell.is-visible {
+      display: block;
+    }
+
+    .nav-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, var(--nav-slot-size));
+      gap: var(--nav-gap);
+      align-items: center;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .nav-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--nav-slot-size);
+      height: var(--nav-slot-size);
+      border-radius: 9999px;
+      background: #111214;
+      z-index: 0;
+      pointer-events: none;
+      transform: translate3d(
+        calc(var(--tab-index) * (var(--nav-slot-size) + var(--nav-gap))),
+        0,
+        0
+      );
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .nav-indicator.is-dragging {
+      transition: none;
+    }
+
+    .nav-btn {
+      position: relative;
+      z-index: 1;
+      width: var(--nav-slot-size);
+      height: var(--nav-slot-size);
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: #6b7280;
+      pointer-events: auto;
+      transition: color 180ms ease;
+    }
+
+    .nav-btn svg.icon-home {
+      fill: currentColor;
+      stroke: none;
+    }
+
+    .nav-btn svg.icon-outline {
+      fill: none;
+      stroke: currentColor;
+    }
+
+    .nav-btn.is-active {
+      color: #ffffff;
+    }
+
+    /* Badge anclado al botón de Bolsa */
+    .bag-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      z-index: 2;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: #111214;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 2px #ffffff;
+      pointer-events: none;
+    }
+
+    .toast-visible {
+      opacity: 1 !important;
+      transform: translate(-50%, 0) !important;
+    }
+
+    /* Evita destello de bienvenida cuando ya hay nombre registrado */
+    html.has-user-name #welcomeScreen {
+      display: none !important;
+    }
+    html.has-user-name #homeScreen {
+      display: flex;
+      flex-direction: column;
+      transform: none;
+      opacity: 1;
+    }
+    html.has-user-name #bottomNav {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. PANTALLA DE BIENVENIDA (EDGE-TO-EDGE) -->
+  <section
+    id="welcomeScreen"
+    class="screen is-active welcome-fallback welcome-edge z-20 overflow-hidden justify-end"
+  >
+    <img
+      id="heroPhoto"
+      src="https://i.ibb.co/ynnx5zz7/1798042474340.jpg"
+      alt="Portada Style Never Stops"
+      class="absolute inset-0 w-full h-full object-cover object-top select-none pointer-events-none z-0"
+    />
+
+    <div class="hero-scrim absolute inset-0 pointer-events-none z-10"></div>
+
+    <div class="relative z-30 w-full">
+      <h1
+        id="welcomeTitle"
+        aria-label="Bienvenido Homosexual!"
+        class="text-[44px] sm:text-[64px] lg:text-[78px] font-extrabold leading-[1.03] tracking-tight text-white drop-shadow-md mb-6 min-h-[2.06em]"
+      ><span id="welcomeTypedText"></span><span class="typewriter-cursor" aria-hidden="true">|</span></h1>
+
+      <button
+        id="letsStartBtn"
+        type="button"
+        class="relative z-30 w-full max-w-md py-4 rounded-full bg-white hover:bg-[#f2f3f5] active:scale-[0.99] text-[#111214] font-semibold text-base shadow-xl transition cursor-pointer select-none"
+      >
+        Comenzar
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. PANTALLA PRINCIPAL -->
+  <section id="homeScreen" class="screen relative z-10 w-full min-h-[100dvh] bg-[#f4f5f7]">
+    <div class="home-safe-top w-full sm:px-8 lg:px-12 flex-1">
+      <!-- Encabezado -->
+      <header class="flex items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-full bg-[#111214] text-white font-bold flex items-center justify-center text-sm shrink-0 overflow-hidden">
+            <img
+              id="headerAvatarImg"
+              src="https://i.ibb.co/ynnx5zz7/1798042474340.jpg"
+              alt="Perfil"
+              class="w-full h-full object-cover object-top"
+            />
+            <span id="headerAvatarInitials" class="hidden">TU</span>
+          </div>
+          <div class="min-w-0">
+            <p id="headerGreetingName" class="text-xs font-medium text-[#6b7280] leading-tight truncate">Hola</p>
+            <h2 id="headerDayGreeting" class="text-base sm:text-lg font-extrabold text-[#111214] leading-tight truncate">Buenos días</h2>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="notifBtn"
+            type="button"
+            aria-label="Notificaciones"
+            class="relative w-11 h-11 rounded-full bg-white border border-black/5 text-[#111214] shadow-sm flex items-center justify-center hover:bg-[#eef0f3] transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span class="w-2 h-2 rounded-full bg-orange-500 absolute top-2.5 right-3"></span>
+          </button>
+
+          <button
+            id="topBagBtn"
+            type="button"
+            aria-label="Abrir bolsa rápida"
+            class="relative w-11 h-11 rounded-full bg-white border border-black/5 text-[#111214] shadow-sm flex items-center justify-center hover:bg-[#eef0f3] transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span
+              id="headerBagCount"
+              class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-[#111214] text-white text-[10px] font-bold"
+            >
+              0
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Buscador + botón de vista -->
+      <div class="flex items-center gap-2.5 mb-4">
+        <div class="relative flex-1">
+          <svg
+            class="w-4 h-4 text-[#9ca3af] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search Your needs"
+            class="w-full pl-11 pr-16 py-3 rounded-full bg-white border border-black/5 text-sm text-[#111214] placeholder:text-[#9ca3af] shadow-sm focus:outline-none focus:border-[#111214] transition"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[#6b7280] hover:text-[#111214] px-2 py-0.5 rounded-full cursor-pointer"
+          >
+            Limpiar
+          </button>
+        </div>
+
+        <button
+          id="gridFilterBtn"
+          type="button"
+          aria-label="Alternar vista de grilla"
+          class="w-12 h-12 rounded-full bg-white border border-black/5 text-[#111214] shadow-sm flex items-center justify-center hover:bg-[#eef0f3] transition cursor-pointer shrink-0"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Banner oscuro 50% off with code + camisa rugby a rayas -->
+      <div class="relative overflow-hidden rounded-[28px] bg-[#111214] text-white p-5 sm:p-6 mb-4 shadow-md min-h-[154px] flex items-center">
+        <div class="relative z-10 max-w-[62%]">
+          <p class="text-2xl sm:text-[28px] font-extrabold leading-[1.08] tracking-tight mb-4">
+            50% off<br />with code
+          </p>
+          <button
+            id="promoShopBtn"
+            type="button"
+            class="px-5 py-2.5 rounded-full bg-white text-[#111214] text-xs sm:text-sm font-bold hover:bg-[#f2f3f5] active:scale-[0.98] transition cursor-pointer"
+          >
+            Shop Now
+          </button>
+        </div>
+
+        <svg
+          viewBox="0 0 220 180"
+          aria-hidden="true"
+          class="absolute -right-5 -bottom-4 w-44 sm:w-52 h-auto rotate-[18deg] pointer-events-none select-none drop-shadow-lg"
+        >
+          <defs>
+            <pattern id="rugbyStripes" width="24" height="24" patternUnits="userSpaceOnUse">
+              <rect width="24" height="12" fill="#f9fafb" />
+              <rect y="12" width="24" height="12" fill="#18181b" />
+            </pattern>
+          </defs>
+          <path
+            d="M65 20L92 10L110 26L128 10L155 20L198 62L174 88L156 72V168H64V72L46 88L22 62L65 20Z"
+            fill="url(#rugbyStripes)"
+            stroke="#27272a"
+            stroke-width="3"
+            stroke-linejoin="round"
+          />
+          <path d="M92 10L110 38L128 10" fill="#ffffff" stroke="#111214" stroke-width="2.5" />
+        </svg>
+      </div>
+
+      <!-- Píldoras de categoría -->
+      <div id="categoryBar" class="category-bleed sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12 flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4"></div>
+
+      <!-- Pestaña 1: Inicio -->
+      <div id="viewHome">
+        <div id="productGrid" class="grid grid-cols-1 gap-4"></div>
+      </div>
+
+      <!-- Pestaña 2: Bolsa -->
+      <div id="viewBag" class="hidden">
+        <div class="bg-white rounded-3xl border border-black/10 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-[#111214]">Tu bolsa</h3>
+              <p id="bagSubtitle" class="text-xs text-[#6b7280]">0 prendas seleccionadas</p>
+            </div>
+            <button
+              id="clearBagTabBtn"
+              type="button"
+              class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
+            >
+              Vaciar bolsa
+            </button>
+          </div>
+
+          <div id="bagTabList" class="divide-y divide-black/10"></div>
+
+          <div class="mt-5 pt-4 border-t border-black/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <p class="text-xs text-[#6b7280]">Total</p>
+              <p id="bagTabTotal" class="text-2xl font-extrabold text-[#111214]">$0.00</p>
+            </div>
+            <button
+              id="checkoutTabBtn"
+              type="button"
+              class="px-6 py-3.5 rounded-full bg-[#111214] hover:bg-[#23252a] text-white text-sm font-semibold transition cursor-pointer"
+            >
+              Finalizar compra
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestaña 3: Perfil -->
+      <div id="viewProfile" class="hidden">
+        <div class="bg-white rounded-3xl border border-black/10 p-6 sm:p-8 flex flex-col gap-6 shadow-sm">
+          <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-full bg-[#111214] text-white font-bold text-lg flex items-center justify-center shrink-0 overflow-hidden">
+                <img
+                  id="profileAvatarImg"
+                  src="https://i.ibb.co/ynnx5zz7/1798042474340.jpg"
+                  alt="Perfil"
+                  class="w-full h-full object-cover object-top"
+                />
+                <span id="profileAvatarInitials" class="hidden">TU</span>
+              </div>
+              <div>
+                <h3 id="profileUserName" class="text-xl font-bold text-[#111214]">Invitado</h3>
+                <p id="profileDayGreeting" class="text-sm text-[#6b7280]">Buenos días · Estilo urbano</p>
+              </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-[#f4f5f7] p-4 border border-black/5">
+              <p class="text-xs text-[#6b7280]">Favoritos guardados</p>
+              <p id="profileFavCount" class="text-2xl font-extrabold text-[#111214] mt-1">0</p>
+            </div>
+            <div class="rounded-2xl bg-[#f4f5f7] p-4 border border-black/5">
+              <p class="text-xs text-[#6b7280]">Prendas en bolsa</p>
+              <p id="profileBagCount" class="text-2xl font-extrabold text-[#111214] mt-1">0</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. BARRA INFERIOR FLOTANTE FIJA (HIJA DIRECTA DE <body>) -->
+  <nav id="bottomNav" aria-label="Navegación principal" class="nav-shell nav-safe-bottom">
+    <div id="navGrid" class="nav-grid" style="--tab-index: 0;">
+      <div id="navIndicator" class="nav-indicator" aria-hidden="true"></div>
+
+      <button
+        type="button"
+        data-tab="home"
+        data-index="0"
+        aria-label="Inicio"
+        class="nav-btn is-active cursor-pointer"
+      >
+        <svg class="icon-home w-5 h-5" viewBox="0 0 24 24">
+          <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        data-tab="bag"
+        data-index="1"
+        aria-label="Bolsa"
+        class="nav-btn cursor-pointer"
+      >
+        <svg class="icon-outline w-5 h-5" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l1-5h16l1 5" />
+          <path d="M5 9h14l-1 11H6L5 9z" />
+          <path d="M9 13v3M15 13v3" />
+        </svg>
+        <span id="navBagCount" class="bag-badge">0</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="profile"
+        data-index="2"
+        aria-label="Perfil"
+        class="nav-btn cursor-pointer"
+      >
+        <svg class="icon-outline w-5 h-5" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- CAJÓN LATERAL OPCIONAL DE BOLSA -->
+  <div id="bagBackdrop" class="hidden fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px]"></div>
+  <aside
+    id="bagDrawer"
+    aria-label="Cajón de bolsa"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-white shadow-2xl border-l border-black/10 translate-x-full transition-transform duration-200 flex flex-col"
+  >
+    <div class="px-5 py-4 border-b border-black/10 flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-bold text-[#111214]">Bolsa rápida</h3>
+        <p id="drawerCountText" class="text-xs text-[#6b7280]">0 prendas</p>
+      </div>
+      <button
+        id="closeBagDrawerBtn"
+        type="button"
+        aria-label="Cerrar bolsa"
+        class="w-9 h-9 rounded-full bg-[#f3f4f6] hover:bg-[#e5e7eb] text-[#111214] font-bold flex items-center justify-center cursor-pointer"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div id="drawerBagList" class="flex-1 overflow-y-auto px-5 divide-y divide-black/10"></div>
+
+    <div class="p-5 border-t border-black/10 bg-[#fafafa]">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-medium text-[#6b7280]">Total</span>
+        <span id="drawerBagTotal" class="text-xl font-extrabold text-[#111214]">$0.00</span>
+      </div>
+      <button
+        id="drawerCheckoutBtn"
+        type="button"
+        class="w-full py-3.5 rounded-full bg-[#111214] hover:bg-[#23252a] text-white text-sm font-semibold transition cursor-pointer"
+      >
+        Finalizar compra
+      </button>
+    </div>
+  </aside>
+
+  <!-- MODAL DE REGISTRO ÚNICO DE NOMBRE -->
+  <div
+    id="nameModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="nameModalTitle"
+    class="hidden fixed inset-0 z-50 items-center justify-center p-5 bg-black/50 backdrop-blur-[2px]"
+  >
+    <form
+      id="nameForm"
+      class="w-full max-w-sm rounded-[28px] bg-white p-6 shadow-2xl border border-black/10"
+    >
+      <h3 id="nameModalTitle" class="text-xl font-extrabold text-[#111214] leading-tight">
+        ¿Cómo te llamás?
+      </h3>
+      <p class="text-sm text-[#6b7280] mt-1 mb-4">
+        Escribí tu nombre una sola vez y quedará registrado en este celular.
+      </p>
+      <input
+        id="userNameInput"
+        type="text"
+        maxlength="30"
+        required
+        autocomplete="given-name"
+        placeholder="Ej: Juana"
+        class="w-full px-4 py-3 rounded-full bg-[#f4f5f7] border border-black/10 text-sm text-[#111214] placeholder:text-[#9ca3af] focus:outline-none focus:bg-white focus:border-[#111214] transition mb-2"
+      />
+      <p id="nameErrorMsg" class="hidden text-xs font-medium text-rose-600 mb-3 px-2">
+        Por favor escribí tu nombre para continuar.
+      </p>
+      <button
+        type="submit"
+        class="w-full mt-2 py-3 rounded-full bg-[#111214] hover:bg-[#23252a] text-white text-sm font-semibold transition cursor-pointer"
+      >
+        Guardar
+      </button>
+    </form>
+  </div>
+
+  <!-- NOTIFICACIÓN FLOTANTE -->
+  <div
+    id="toast"
+    role="status"
+    class="fixed bottom-28 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-50 px-4 py-2.5 rounded-full bg-[#111214] text-white text-xs sm:text-sm font-semibold shadow-xl transition-all duration-200"
+  ></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        favorites: 'sns_favorites_v3',
+        bag: 'sns_bag_v3',
+        userName: 'sns_user_name_v1'
+      };
+
+      const CATEGORIES = [
+        { id: 'new-collections', label: 'NEW COLLECTIONS' },
+        { id: 'last-trends', label: 'LAST TRENDS' },
+        { id: 'cloth', label: 'Cloth' },
+        { id: 'women', label: 'Women' }
+      ];
+
+      const SIZES = ['S', 'M', 'L', 'XL'];
+
+      const PRODUCTS = [
+        {
+          id: 'p1',
+          name: 'Light Blue Hoodie',
+          category: 'new-collections',
+          rating: '4.7',
+          displayWord: 'New a',
+          price: 78.0,
+          accent: '#8cbbe6',
+          image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 'p2',
+          name: 'Striped Rugby Shirt',
+          category: 'last-trends',
+          rating: '4.9',
+          displayWord: 'Trend',
+          price: 64.0,
+          accent: '#18181b',
+          image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 'p3',
+          name: 'Essential Cotton Tee',
+          category: 'cloth',
+          rating: '4.6',
+          displayWord: 'Cloth',
+          price: 34.0,
+          accent: '#d1d5db',
+          image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 'p4',
+          name: 'Studio Knit Set',
+          category: 'women',
+          rating: '4.8',
+          displayWord: 'Women',
+          price: 96.0,
+          accent: '#e5b8c7',
+          image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80'
+        }
+      ];
+
+      function readStorage(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : fallback;
+        } catch (_err) {
+          return fallback;
+        }
+      }
+
+      function writeStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (_err) {
+          // Ignorar restricciones de almacenamiento
+        }
+      }
+
+      function readStringStorage(key) {
+        try {
+          return window.localStorage.getItem(key) || '';
+        } catch (_err) {
+          return '';
+        }
+      }
+
+      function writeStringStorage(key, value) {
+        try {
+          if (value) {
+            window.localStorage.setItem(key, value);
+          } else {
+            window.localStorage.removeItem(key);
+          }
+        } catch (_err) {
+          // Ignorar restricciones de almacenamiento
+        }
+      }
+
+      function normalizeName(raw) {
+        const cleaned = String(raw || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+        if (!cleaned) return '';
+        return cleaned
+          .split(' ')
+          .map((part) => part.charAt(0).toLocaleUpperCase('es-AR') + part.slice(1))
+          .join(' ');
+      }
+
+      function getDayGreeting() {
+        const hour = new Date().getHours();
+        if (hour >= 5 && hour < 12) return 'Buenos días';
+        if (hour >= 12 && hour < 20) return 'Buenas tardes';
+        return 'Buenas noches';
+      }
+
+      function getInitials(name) {
+        if (!name) return 'TU';
+        const parts = name.trim().split(/\s+/);
+        if (parts.length >= 2) {
+          return (parts[0].charAt(0) + parts[1].charAt(0)).toLocaleUpperCase('es-AR');
+        }
+        return name.slice(0, 2).toLocaleUpperCase('es-AR');
+      }
+
+      const savedUserName = normalizeName(readStringStorage(STORAGE_KEYS.userName));
+
+      const state = {
+        screen: savedUserName ? 'home' : 'welcome',
+        isTransitioning: false,
+        tab: 'home',
+        category: 'new-collections',
+        compactGrid: false,
+        query: '',
+        userName: savedUserName,
+        selectedSizes: { p1: 'M', p2: 'M', p3: 'L', p4: 'S' },
+        favorites: readStorage(STORAGE_KEYS.favorites, []),
+        bag: readStorage(STORAGE_KEYS.bag, [])
+      };
+
+      const welcomeScreen = document.getElementById('welcomeScreen');
+      const homeScreen = document.getElementById('homeScreen');
+      const heroPhoto = document.getElementById('heroPhoto');
+      const letsStartBtn = document.getElementById('letsStartBtn');
+      const welcomeTypedText = document.getElementById('welcomeTypedText');
+
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const categoryBar = document.getElementById('categoryBar');
+      const productGrid = document.getElementById('productGrid');
+
+      const viewHome = document.getElementById('viewHome');
+      const viewBag = document.getElementById('viewBag');
+      const viewProfile = document.getElementById('viewProfile');
+
+      const bottomNav = document.getElementById('bottomNav');
+      const navGrid = document.getElementById('navGrid');
+      const navIndicator = document.getElementById('navIndicator');
+      const navButtons = Array.from(document.querySelectorAll('.nav-btn'));
+      const TAB_ORDER = ['home', 'bag', 'profile'];
+
+      const headerBagCount = document.getElementById('headerBagCount');
+      const navBagCount = document.getElementById('navBagCount');
+      const profileFavCount = document.getElementById('profileFavCount');
+      const profileBagCount = document.getElementById('profileBagCount');
+
+      const headerGreetingName = document.getElementById('headerGreetingName');
+      const headerDayGreeting = document.getElementById('headerDayGreeting');
+      const headerAvatarImg = document.getElementById('headerAvatarImg');
+      const headerAvatarInitials = document.getElementById('headerAvatarInitials');
+      const profileUserName = document.getElementById('profileUserName');
+      const profileDayGreeting = document.getElementById('profileDayGreeting');
+      const profileAvatarImg = document.getElementById('profileAvatarImg');
+      const profileAvatarInitials = document.getElementById('profileAvatarInitials');
+      const nameModal = document.getElementById('nameModal');
+      const nameForm = document.getElementById('nameForm');
+      const userNameInput = document.getElementById('userNameInput');
+      const nameErrorMsg = document.getElementById('nameErrorMsg');
+
+      const bagSubtitle = document.getElementById('bagSubtitle');
+      const bagTabList = document.getElementById('bagTabList');
+      const bagTabTotal = document.getElementById('bagTabTotal');
+
+      const bagBackdrop = document.getElementById('bagBackdrop');
+      const bagDrawer = document.getElementById('bagDrawer');
+      const drawerCountText = document.getElementById('drawerCountText');
+      const drawerBagList = document.getElementById('drawerBagList');
+      const drawerBagTotal = document.getElementById('drawerBagTotal');
+      const toast = document.getElementById('toast');
+
+      const WELCOME_PHRASE = 'Bienvenido Homosexual!';
+      let typewriterTimer = null;
+      let transitionTimer = null;
+      let toastTimer = null;
+
+      function renderGreeting() {
+        const dayGreeting = getDayGreeting();
+        const initials = getInitials(state.userName);
+
+        if (headerGreetingName) {
+          headerGreetingName.textContent = state.userName ? `Hola ${state.userName}` : 'Hola';
+        }
+        if (headerDayGreeting) headerDayGreeting.textContent = dayGreeting;
+        if (headerAvatarInitials) headerAvatarInitials.textContent = initials;
+
+        if (profileUserName) profileUserName.textContent = state.userName || 'Invitado';
+        if (profileDayGreeting) profileDayGreeting.textContent = `${dayGreeting} · Estilo urbano`;
+        if (profileAvatarInitials) profileAvatarInitials.textContent = initials;
+      }
+
+      function openNameModal() {
+        if (!nameModal || !userNameInput || state.userName) return;
+        if (nameErrorMsg) nameErrorMsg.classList.add('hidden');
+        userNameInput.value = '';
+        nameModal.classList.remove('hidden');
+        nameModal.classList.add('flex');
+        window.setTimeout(() => {
+          userNameInput.focus();
+        }, 60);
+      }
+
+      function closeNameModal() {
+        if (!nameModal) return;
+        nameModal.classList.add('hidden');
+        nameModal.classList.remove('flex');
+      }
+
+      function showToast(message) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('toast-visible');
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toast.classList.remove('toast-visible');
+        }, 2100);
+      }
+
+      // Intento silencioso de fullscreen en el primer gesto o carga
+      function enterFullscreenSilently() {
+        try {
+          const el = document.documentElement;
+          if (document.fullscreenElement || document.webkitFullscreenElement) return;
+          if (el.requestFullscreen) {
+            const p = el.requestFullscreen();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          }
+        } catch (_err) {
+          // Ignorar si el navegador bloquea fullscreen
+        }
+      }
+
+      window.addEventListener('load', enterFullscreenSilently, { once: true });
+      document.addEventListener('pointerdown', enterFullscreenSilently, { once: true, passive: true });
+
+      function startWelcomeTypewriter() {
+        if (!welcomeTypedText) return;
+        if (typewriterTimer) {
+          window.clearTimeout(typewriterTimer);
+          typewriterTimer = null;
+        }
+        welcomeTypedText.textContent = '';
+        let idx = 0;
+
+        function tick() {
+          if (state.screen !== 'welcome') return;
+          if (idx <= WELCOME_PHRASE.length) {
+            welcomeTypedText.textContent = WELCOME_PHRASE.slice(0, idx);
+            idx += 1;
+            typewriterTimer = window.setTimeout(tick, idx === 1 ? 180 : 60);
+          }
+        }
+
+        typewriterTimer = window.setTimeout(tick, 140);
+      }
+
+      function getNavStepPx() {
+        const styles = window.getComputedStyle(navGrid);
+        const slot = parseFloat(styles.getPropertyValue('--nav-slot-size')) || 48;
+        const gap = parseFloat(styles.getPropertyValue('--nav-gap')) || 8;
+        return slot + gap;
+      }
+
+      function applyTabIndicator(tabName, instant) {
+        const idxMap = { home: 0, bag: 1, profile: 2 };
+        const index = idxMap[tabName] ?? 0;
+
+        if (instant && navIndicator) {
+          navIndicator.style.transition = 'none';
+        }
+        navIndicator.classList.remove('is-dragging');
+        navIndicator.style.transform = '';
+        navGrid.style.setProperty('--tab-index', String(index));
+        if (instant && navIndicator) {
+          void navIndicator.offsetWidth;
+          navIndicator.style.transition = '';
+        }
+      }
+
+      function setTab(tabName) {
+        state.tab = tabName;
+        viewHome.classList.toggle('hidden', tabName !== 'home');
+        viewBag.classList.toggle('hidden', tabName !== 'bag');
+        viewProfile.classList.toggle('hidden', tabName !== 'profile');
+
+        navButtons.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.tab === tabName);
+        });
+
+        applyTabIndicator(tabName, false);
+
+        if (tabName === 'bag') renderBagTab();
+        if (tabName === 'profile') syncCounters();
+      }
+
+      // Arrastre táctil suave del indicador circular entre pestañas
+      let dragState = null;
+      let suppressNextClick = false;
+
+      navGrid.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const currentIndex = TAB_ORDER.indexOf(state.tab);
+        const step = getNavStepPx();
+        dragState = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          currentIndex: currentIndex < 0 ? 0 : currentIndex,
+          step,
+          maxOffset: step * (TAB_ORDER.length - 1),
+          moved: false,
+          targetIndex: currentIndex < 0 ? 0 : currentIndex
+        };
+        navGrid.setPointerCapture(e.pointerId);
+      });
+
+      navGrid.addEventListener('pointermove', (e) => {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const dx = e.clientX - dragState.startX;
+        if (Math.abs(dx) > 6) {
+          if (!dragState.moved) {
+            dragState.moved = true;
+            navIndicator.classList.add('is-dragging');
+          }
+          const basePx = dragState.currentIndex * dragState.step;
+          const clampedPx = Math.max(0, Math.min(dragState.maxOffset, basePx + dx));
+          navIndicator.style.transform = `translate3d(${clampedPx}px, 0, 0)`;
+          dragState.targetIndex = Math.max(
+            0,
+            Math.min(TAB_ORDER.length - 1, Math.round(clampedPx / dragState.step))
+          );
+        }
+      });
+
+      function finishNavDrag(e) {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const { moved, targetIndex, currentIndex } = dragState;
+        dragState = null;
+
+        if (!moved) return;
+        suppressNextClick = true;
+        window.setTimeout(() => {
+          suppressNextClick = false;
+        }, 0);
+
+        const nextTab = TAB_ORDER[targetIndex] || 'home';
+        if (targetIndex !== currentIndex) {
+          setTab(nextTab);
+        } else {
+          applyTabIndicator(state.tab, false);
+        }
+      }
+
+      navGrid.addEventListener('pointerup', finishNavDrag);
+      navGrid.addEventListener('pointercancel', finishNavDrag);
+
+      function finalizeScreenTransition(outgoing, incoming, screenName) {
+        outgoing.classList.remove(
+          'is-animating',
+          'slide-out-left',
+          'slide-out-right',
+          'slide-in-from-left',
+          'slide-in-from-right',
+          'no-transition'
+        );
+        incoming.classList.remove(
+          'is-animating',
+          'slide-out-left',
+          'slide-out-right',
+          'slide-in-from-left',
+          'slide-in-from-right',
+          'no-transition'
+        );
+        incoming.classList.add('is-active');
+
+        state.screen = screenName;
+        state.isTransitioning = false;
+        if (letsStartBtn) letsStartBtn.disabled = false;
+
+        if (bottomNav) {
+          bottomNav.classList.toggle('is-visible', screenName === 'home');
+        }
+
+        if (screenName === 'welcome') {
+          startWelcomeTypewriter();
+        } else {
+          window.scrollTo(0, 0);
+          renderGreeting();
+          window.requestAnimationFrame(() => applyTabIndicator(state.tab, true));
+          if (!state.userName) {
+            window.setTimeout(() => {
+              if (state.screen === 'home' && !state.userName) {
+                openNameModal();
+              }
+            }, 220);
+          }
+        }
+      }
+
+      function showScreen(screenName) {
+        if (state.isTransitioning || state.screen === screenName) return;
+
+        const isToHome = screenName === 'home';
+        const outgoing = isToHome ? welcomeScreen : homeScreen;
+        const incoming = isToHome ? homeScreen : welcomeScreen;
+
+        state.isTransitioning = true;
+        if (letsStartBtn) letsStartBtn.disabled = true;
+
+        if (bottomNav) {
+          bottomNav.classList.toggle('is-visible', isToHome);
+        }
+
+        if (transitionTimer) {
+          window.clearTimeout(transitionTimer);
+          transitionTimer = null;
+        }
+
+        if (isToHome && typewriterTimer) {
+          window.clearTimeout(typewriterTimer);
+          typewriterTimer = null;
+        }
+
+        incoming.classList.add('no-transition', 'is-animating');
+        incoming.classList.remove(
+          'is-active',
+          'slide-out-left',
+          'slide-out-right',
+          'slide-in-from-left',
+          'slide-in-from-right'
+        );
+        incoming.classList.add(isToHome ? 'slide-in-from-right' : 'slide-in-from-left');
+
+        outgoing.classList.add('is-animating');
+        outgoing.classList.remove('no-transition');
+
+        void incoming.offsetWidth;
+
+        window.requestAnimationFrame(() => {
+          incoming.classList.remove('no-transition');
+          incoming.classList.add('is-active');
+          incoming.classList.remove('slide-in-from-right', 'slide-in-from-left');
+
+          outgoing.classList.remove('is-active');
+          outgoing.classList.add(isToHome ? 'slide-out-left' : 'slide-out-right');
+        });
+
+        const onEnd = (e) => {
+          if (e.target !== outgoing || e.propertyName !== 'transform') return;
+          outgoing.removeEventListener('transitionend', onEnd);
+          if (transitionTimer) {
+            window.clearTimeout(transitionTimer);
+            transitionTimer = null;
+          }
+          finalizeScreenTransition(outgoing, incoming, screenName);
+        };
+
+        outgoing.addEventListener('transitionend', onEnd);
+        transitionTimer = window.setTimeout(() => {
+          outgoing.removeEventListener('transitionend', onEnd);
+          finalizeScreenTransition(outgoing, incoming, screenName);
+        }, 480);
+      }
+
+      function openBagDrawer() {
+        renderBagDrawer();
+        bagBackdrop.classList.remove('hidden');
+        window.requestAnimationFrame(() => {
+          bagDrawer.classList.remove('translate-x-full');
+        });
+      }
+
+      function closeBagDrawer() {
+        bagDrawer.classList.add('translate-x-full');
+        window.setTimeout(() => {
+          bagBackdrop.classList.add('hidden');
+        }, 200);
+      }
+
+      function renderCategories() {
+        categoryBar.innerHTML = CATEGORIES.map((cat) => {
+          const active = state.category === cat.id;
+          return `
+            <button
+              type="button"
+              data-cat="${cat.id}"
+              class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer ${
+                active
+                  ? 'bg-[#111214] text-white shadow-sm'
+                  : 'bg-white text-[#111214] border border-black/10 hover:bg-[#eef0f3]'
+              }"
+            >
+              ${cat.label}
+            </button>
+          `;
+        }).join('');
+
+        categoryBar.querySelectorAll('.cat-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.category = btn.dataset.cat;
+            setTab('home');
+            renderCategories();
+            renderProducts();
+          });
+        });
+      }
+
+      function getFilteredProducts() {
+        const q = state.query.trim().toLowerCase();
+        return PRODUCTS.filter((item) => {
+          const matchesCat = !state.category || item.category === state.category || q.length > 0;
+          const matchesQuery =
+            !q ||
+            item.name.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q) ||
+            item.displayWord.toLowerCase().includes(q);
+          return matchesCat && matchesQuery;
+        });
+      }
+
+      function renderProducts() {
+        const items = getFilteredProducts();
+        productGrid.className = state.compactGrid
+          ? 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5'
+          : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6';
+
+        if (!items.length) {
+          productGrid.innerHTML = `
+            <div class="col-span-full bg-white rounded-[28px] border border-black/5 p-8 text-center">
+              <p class="font-bold text-[#111214] mb-1">No items found</p>
+              <p class="text-sm text-[#6b7280]">Try another search or category pill.</p>
+            </div>
+          `;
+          return;
+        }
+
+        productGrid.innerHTML = items
+          .map((item) => {
+            const isFav = state.favorites.includes(item.id);
+            const selectedSize = state.selectedSizes[item.id] || 'M';
+
+            return `
+              <article class="relative overflow-hidden rounded-[28px] bg-white border border-black/5 shadow-sm">
+                <div class="relative ${state.compactGrid ? 'h-56' : 'h-[360px] sm:h-[410px]'} w-full overflow-hidden bg-[#dce8f2]">
+                  <img
+                    src="${item.image}"
+                    alt="${item.name}"
+                    class="w-full h-full object-cover object-top"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  />
+                  <div
+                    class="hidden w-full h-full items-center justify-center text-2xl font-extrabold text-[#111214]"
+                    style="background: linear-gradient(180deg, ${item.accent} 0%, #eef2f6 100%);"
+                  >
+                    ${item.name}
+                  </div>
+
+                  <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/75 via-black/30 to-transparent"></div>
+
+                  <button
+                    type="button"
+                    data-fav="${item.id}"
+                    aria-label="Favorite"
+                    class="fav-btn absolute top-3.5 left-3.5 w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center transition cursor-pointer ${
+                      isFav ? 'text-rose-500' : 'text-[#111214] hover:text-rose-500'
+                    }"
+                  >
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                  </button>
+
+                  <div class="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-full bg-white shadow-sm flex items-center gap-1 text-xs font-bold text-[#111214]">
+                    <span class="text-amber-400">★</span>
+                    <span>${item.rating}</span>
+                  </div>
+
+                  <div class="pointer-events-none absolute inset-x-0 bottom-1 px-3 flex items-end justify-between">
+                    <span class="text-[56px] sm:text-[76px] font-extrabold tracking-tight leading-none text-white select-none">
+                      ${item.displayWord}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <h4 class="font-bold text-sm text-[#111214] truncate">${item.name}</h4>
+                      <span class="text-sm font-extrabold text-[#111214]">$${item.price.toFixed(2)}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 mt-2">
+                      ${SIZES.map((sz) => {
+                        const active = selectedSize === sz;
+                        return `
+                          <button
+                            type="button"
+                            data-product="${item.id}"
+                            data-size="${sz}"
+                            class="size-btn px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                              active
+                                ? 'bg-[#111214] text-white'
+                                : 'bg-[#f4f5f7] text-[#111214] hover:bg-[#e5e7eb]'
+                            }"
+                          >
+                            ${sz}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-add="${item.id}"
+                    class="add-btn px-5 py-2.5 rounded-full bg-[#111214] hover:bg-[#23252a] text-white text-xs font-semibold transition cursor-pointer shrink-0"
+                  >
+                    Add to Bag
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        productGrid.querySelectorAll('.fav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => toggleFavorite(btn.dataset.fav));
+        });
+
+        productGrid.querySelectorAll('.size-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedSizes[btn.dataset.product] = btn.dataset.size;
+            renderProducts();
+          });
+        });
+
+        productGrid.querySelectorAll('.add-btn').forEach((btn) => {
+          btn.addEventListener('click', () => addToBag(btn.dataset.add));
+        });
+      }
+
+      function toggleFavorite(productId) {
+        const exists = state.favorites.includes(productId);
+        state.favorites = exists
+          ? state.favorites.filter((id) => id !== productId)
+          : [...state.favorites, productId];
+        writeStorage(STORAGE_KEYS.favorites, state.favorites);
+        syncCounters();
+        renderProducts();
+        showToast(exists ? 'Quitado de favoritos' : 'Guardado en favoritos');
+      }
+
+      function addToBag(productId) {
+        const product = PRODUCTS.find((p) => p.id === productId);
+        if (!product) return;
+        const size = state.selectedSizes[productId] || 'M';
+        const key = `${productId}__${size}`;
+
+        const existing = state.bag.find((entry) => entry.key === key);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          state.bag.push({ key, id: productId, size, qty: 1 });
+        }
+
+        writeStorage(STORAGE_KEYS.bag, state.bag);
+        syncCounters();
+        if (state.tab === 'bag') renderBagTab();
+        showToast(`Agregaste ${product.name} (${size})`);
+      }
+
+      function updateBagQty(key, delta) {
+        const entry = state.bag.find((item) => item.key === key);
+        if (!entry) return;
+        entry.qty += delta;
+        if (entry.qty <= 0) {
+          state.bag = state.bag.filter((item) => item.key !== key);
+        }
+        writeStorage(STORAGE_KEYS.bag, state.bag);
+        syncCounters();
+        renderBagTab();
+        renderBagDrawer();
+      }
+
+      function removeBagItem(key) {
+        state.bag = state.bag.filter((item) => item.key !== key);
+        writeStorage(STORAGE_KEYS.bag, state.bag);
+        syncCounters();
+        renderBagTab();
+        renderBagDrawer();
+        showToast('Prenda eliminada');
+      }
+
+      function clearBag() {
+        state.bag = [];
+        writeStorage(STORAGE_KEYS.bag, state.bag);
+        syncCounters();
+        renderBagTab();
+        renderBagDrawer();
+        showToast('Bolsa vaciada');
+      }
+
+      function checkoutBag() {
+        if (!state.bag.length) {
+          showToast('Agregá una prenda antes de finalizar');
+          return;
+        }
+        state.bag = [];
+        writeStorage(STORAGE_KEYS.bag, state.bag);
+        syncCounters();
+        renderBagTab();
+        renderBagDrawer();
+        closeBagDrawer();
+        showToast('¡Compra registrada con éxito!');
+      }
+
+      function buildBagItemsMarkup(prefix) {
+        if (!state.bag.length) {
+          return `
+            <div class="py-10 text-center">
+              <p class="font-bold text-[#111214] mb-1">Tu bolsa está vacía</p>
+              <p class="text-sm text-[#6b7280]">Elegí un talle y sumá prendas desde Inicio.</p>
+            </div>
+          `;
+        }
+
+        return state.bag
+          .map((entry) => {
+            const product = PRODUCTS.find((p) => p.id === entry.id);
+            if (!product) return '';
+            const subtotal = product.price * entry.qty;
+            return `
+              <div class="py-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-semibold text-sm text-[#111214] truncate">${product.name}</p>
+                  <p class="text-xs text-[#6b7280]">Talle ${entry.size} · $${subtotal.toFixed(2)}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-key="${entry.key}" data-delta="-1" class="${prefix}-qty w-8 h-8 rounded-full border border-black/15 font-bold text-sm hover:bg-[#f3f4f6] cursor-pointer">-</button>
+                  <span class="w-6 text-center text-sm font-bold">${entry.qty}</span>
+                  <button type="button" data-key="${entry.key}" data-delta="1" class="${prefix}-qty w-8 h-8 rounded-full border border-black/15 font-bold text-sm hover:bg-[#f3f4f6] cursor-pointer">+</button>
+                  <button type="button" data-key="${entry.key}" aria-label="Eliminar prenda" class="${prefix}-del ml-1 w-8 h-8 rounded-full text-rose-600 hover:bg-rose-50 font-bold text-xs cursor-pointer">✕</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function bindBagListEvents(container, prefix) {
+        container.querySelectorAll(`.${prefix}-qty`).forEach((btn) => {
+          btn.addEventListener('click', () => updateBagQty(btn.dataset.key, Number(btn.dataset.delta)));
+        });
+        container.querySelectorAll(`.${prefix}-del`).forEach((btn) => {
+          btn.addEventListener('click', () => removeBagItem(btn.dataset.key));
+        });
+      }
+
+      function getBagTotal() {
+        return state.bag.reduce((sum, entry) => {
+          const product = PRODUCTS.find((p) => p.id === entry.id);
+          return sum + (product ? product.price * entry.qty : 0);
+        }, 0);
+      }
+
+      function renderBagTab() {
+        bagTabList.innerHTML = buildBagItemsMarkup('tabbag');
+        bindBagListEvents(bagTabList, 'tabbag');
+        bagTabTotal.textContent = `$${getBagTotal().toFixed(2)}`;
+      }
+
+      function renderBagDrawer() {
+        drawerBagList.innerHTML = buildBagItemsMarkup('drawbag');
+        bindBagListEvents(drawerBagList, 'drawbag');
+        drawerBagTotal.textContent = `$${getBagTotal().toFixed(2)}`;
+      }
+
+      function syncCounters() {
+        const totalQty = state.bag.reduce((sum, entry) => sum + entry.qty, 0);
+        const label = `${totalQty} ${totalQty === 1 ? 'prenda' : 'prendas'}`;
+
+        headerBagCount.textContent = String(totalQty);
+        navBagCount.textContent = String(totalQty);
+        drawerCountText.textContent = label;
+        bagSubtitle.textContent = `${label} ${totalQty === 1 ? 'seleccionada' : 'seleccionadas'}`;
+
+        if (profileFavCount) profileFavCount.textContent = String(state.favorites.length);
+        if (profileBagCount) profileBagCount.textContent = String(totalQty);
+      }
+
+      // Listeners principales
+      letsStartBtn.addEventListener('click', () => {
+        if (state.isTransitioning) return;
+        enterFullscreenSilently();
+        showScreen('home');
+      });
+
+      userNameInput.addEventListener('input', () => {
+        if (nameErrorMsg) nameErrorMsg.classList.add('hidden');
+      });
+
+      nameForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (state.userName) {
+          closeNameModal();
+          return;
+        }
+        const nextName = normalizeName(userNameInput.value);
+        if (!nextName) {
+          if (nameErrorMsg) nameErrorMsg.classList.remove('hidden');
+          userNameInput.focus();
+          return;
+        }
+        state.userName = nextName;
+        writeStringStorage(STORAGE_KEYS.userName, nextName);
+        document.documentElement.classList.add('has-user-name');
+        renderGreeting();
+        closeNameModal();
+        showToast(`¡Hola ${nextName}!`);
+      });
+
+      if (headerAvatarImg && headerAvatarInitials) {
+        headerAvatarImg.addEventListener('error', () => {
+          headerAvatarImg.classList.add('hidden');
+          headerAvatarInitials.classList.remove('hidden');
+        });
+      }
+      if (profileAvatarImg && profileAvatarInitials) {
+        profileAvatarImg.addEventListener('error', () => {
+          profileAvatarImg.classList.add('hidden');
+          profileAvatarInitials.classList.remove('hidden');
+        });
+      }
+
+      document.getElementById('topBagBtn').addEventListener('click', openBagDrawer);
+      document.getElementById('notifBtn').addEventListener('click', () => showToast('No new notifications'));
+
+      document.getElementById('promoShopBtn').addEventListener('click', () => {
+        state.category = 'last-trends';
+        setTab('home');
+        renderCategories();
+        renderProducts();
+        showToast('Code applied: 50% off Last Trends');
+      });
+
+      document.getElementById('gridFilterBtn').addEventListener('click', () => {
+        state.compactGrid = !state.compactGrid;
+        renderProducts();
+      });
+
+      document.getElementById('closeBagDrawerBtn').addEventListener('click', closeBagDrawer);
+      bagBackdrop.addEventListener('click', closeBagDrawer);
+
+      navButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (suppressNextClick) {
+            suppressNextClick = false;
+            return;
+          }
+          setTab(btn.dataset.tab);
+        });
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.screen === 'home') {
+          applyTabIndicator(state.tab, true);
+        }
+      });
+
+      homeScreen.addEventListener('transitionend', (e) => {
+        if (e.target === homeScreen && e.propertyName === 'transform' && state.screen === 'home') {
+          applyTabIndicator(state.tab, true);
+        }
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        state.query = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !state.query.trim());
+        setTab('home');
+        renderProducts();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        state.query = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderProducts();
+      });
+
+      document.getElementById('clearBagTabBtn').addEventListener('click', clearBag);
+      document.getElementById('checkoutTabBtn').addEventListener('click', checkoutBag);
+      document.getElementById('drawerCheckoutBtn').addEventListener('click', checkoutBag);
+
+      if (heroPhoto) {
+        heroPhoto.addEventListener('error', () => {
+          heroPhoto.style.display = 'none';
+        });
+      }
+
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      try {
+        if (state.screen === 'home') {
+          welcomeScreen.classList.remove('is-active');
+          homeScreen.classList.add('is-active');
+          if (bottomNav) bottomNav.classList.add('is-visible');
+        } else {
+          document.documentElement.classList.remove('has-user-name');
+        }
+        renderGreeting();
+        renderCategories();
+        renderProducts();
+        renderBagTab();
+        renderBagDrawer();
+        syncCounters();
+        applyTabIndicator(state.tab, true);
+        if (state.screen === 'welcome') startWelcomeTypewriter();
+      } catch (_err) {
+        showScreen('home');
+      }
+    })();
+  </script>
+</body>
+</html>
