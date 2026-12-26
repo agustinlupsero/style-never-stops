@@ -387,93 +387,8 @@
         </div>
       </header>
 
-      <!-- Buscador + botón de vista -->
-      <div class="flex items-center gap-2.5 mb-4">
-        <div class="relative flex-1">
-          <svg
-            class="w-4 h-4 text-[#9ca3af] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <input
-            id="searchInput"
-            type="search"
-            placeholder="Search Your needs"
-            class="w-full pl-11 pr-16 py-3 rounded-full bg-white border border-black/5 text-sm text-[#111214] placeholder:text-[#9ca3af] shadow-sm focus:outline-none focus:border-[#111214] transition"
-          />
-          <button
-            id="clearSearchBtn"
-            type="button"
-            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[#6b7280] hover:text-[#111214] px-2 py-0.5 rounded-full cursor-pointer"
-          >
-            Limpiar
-          </button>
-        </div>
-
-        <button
-          id="gridFilterBtn"
-          type="button"
-          aria-label="Alternar vista de grilla"
-          class="w-12 h-12 rounded-full bg-white border border-black/5 text-[#111214] shadow-sm flex items-center justify-center hover:bg-[#eef0f3] transition cursor-pointer shrink-0"
-        >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="7" height="7" rx="1.5" />
-            <rect x="14" y="3" width="7" height="7" rx="1.5" />
-            <rect x="3" y="14" width="7" height="7" rx="1.5" />
-            <rect x="14" y="14" width="7" height="7" rx="1.5" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Banner oscuro 50% off with code + camisa rugby a rayas -->
-      <div class="relative overflow-hidden rounded-[28px] bg-[#111214] text-white p-5 sm:p-6 mb-4 shadow-md min-h-[154px] flex items-center">
-        <div class="relative z-10 max-w-[62%]">
-          <p class="text-2xl sm:text-[28px] font-extrabold leading-[1.08] tracking-tight mb-4">
-            50% off<br />with code
-          </p>
-          <button
-            id="promoShopBtn"
-            type="button"
-            class="px-5 py-2.5 rounded-full bg-white text-[#111214] text-xs sm:text-sm font-bold hover:bg-[#f2f3f5] active:scale-[0.98] transition cursor-pointer"
-          >
-            Shop Now
-          </button>
-        </div>
-
-        <svg
-          viewBox="0 0 220 180"
-          aria-hidden="true"
-          class="absolute -right-5 -bottom-4 w-44 sm:w-52 h-auto rotate-[18deg] pointer-events-none select-none drop-shadow-lg"
-        >
-          <defs>
-            <pattern id="rugbyStripes" width="24" height="24" patternUnits="userSpaceOnUse">
-              <rect width="24" height="12" fill="#f9fafb" />
-              <rect y="12" width="24" height="12" fill="#18181b" />
-            </pattern>
-          </defs>
-          <path
-            d="M65 20L92 10L110 26L128 10L155 20L198 62L174 88L156 72V168H64V72L46 88L22 62L65 20Z"
-            fill="url(#rugbyStripes)"
-            stroke="#27272a"
-            stroke-width="3"
-            stroke-linejoin="round"
-          />
-          <path d="M92 10L110 38L128 10" fill="#ffffff" stroke="#111214" stroke-width="2.5" />
-        </svg>
-      </div>
-
-      <!-- Píldoras de categoría -->
-      <div id="categoryBar" class="category-bleed sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12 flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4"></div>
-
-      <!-- Pestaña 1: Inicio -->
-      <div id="viewHome">
-        <div id="productGrid" class="grid grid-cols-1 gap-4"></div>
-      </div>
+      <!-- Pestaña 1: Inicio (limpio: solo encabezado y barra flotante) -->
+      <div id="viewHome"></div>
 
       <!-- Pestaña 2: Bolsa -->
       <div id="viewBag" class="hidden">
@@ -539,6 +454,56 @@
               <p id="profileBagCount" class="text-2xl font-extrabold text-[#111214] mt-1">0</p>
             </div>
           </div>
+        </div>
+
+        <!-- Widget de actualización de la app -->
+        <div class="mt-4 bg-white rounded-3xl border border-black/10 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 id="updateTitle" class="text-base sm:text-lg font-extrabold text-[#111214] leading-tight">
+                  Instalar nueva versión
+                </h4>
+                <span
+                  id="updateBadge"
+                  class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#f4f5f7] text-[#111214] border border-black/10"
+                >
+                  v1.2
+                </span>
+              </div>
+              <p id="updateStatusText" class="text-xs text-[#6b7280] mt-1">
+                Buscando actualizaciones disponibles...
+              </p>
+            </div>
+            <button
+              id="checkUpdateBtn"
+              type="button"
+              aria-label="Buscar actualizaciones"
+              class="w-9 h-9 rounded-full bg-[#f4f5f7] hover:bg-[#e5e7eb] text-[#111214] flex items-center justify-center transition cursor-pointer shrink-0"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="rounded-2xl bg-[#f4f5f7] p-4 border border-black/5 mb-4">
+            <p class="text-[11px] font-bold uppercase tracking-wide text-[#6b7280] mb-1.5">
+              Qué trae esta actualización
+            </p>
+            <p id="updateNotesText" class="text-sm text-[#111214] leading-relaxed whitespace-pre-line">
+              Pantalla principal limpia (solo encabezado y barra flotante) y este apartado de actualizaciones en tu Perfil.
+            </p>
+          </div>
+
+          <button
+            id="installUpdateBtn"
+            type="button"
+            class="w-full py-3.5 rounded-full bg-[#111214] hover:bg-[#23252a] active:scale-[0.99] text-white text-sm font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-default"
+          >
+            Instalar nueva versión
+          </button>
         </div>
       </div>
     </div>
@@ -681,62 +646,23 @@
     (function () {
       'use strict';
 
+      const APP_REPO = 'agustinlupsero/style-never-stops';
+      const DEFAULT_APP_VERSION = '1.2';
+      const DEFAULT_RELEASE_URL = `https://github.com/${APP_REPO}/releases/latest`;
+      const DEFAULT_RELEASE_NOTES =
+        '• Pantalla principal limpia: solo encabezado y barra flotante.\n• Nuevo apartado de actualizaciones en Perfil con el detalle de novedades y botón para instalar la última versión.';
+
       const STORAGE_KEYS = {
         favorites: 'sns_favorites_v3',
         bag: 'sns_bag_v3',
         userName: 'sns_user_name_v1'
       };
 
-      const CATEGORIES = [
-        { id: 'new-collections', label: 'NEW COLLECTIONS' },
-        { id: 'last-trends', label: 'LAST TRENDS' },
-        { id: 'cloth', label: 'Cloth' },
-        { id: 'women', label: 'Women' }
-      ];
-
-      const SIZES = ['S', 'M', 'L', 'XL'];
-
       const PRODUCTS = [
-        {
-          id: 'p1',
-          name: 'Light Blue Hoodie',
-          category: 'new-collections',
-          rating: '4.7',
-          displayWord: 'New a',
-          price: 78.0,
-          accent: '#8cbbe6',
-          image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80'
-        },
-        {
-          id: 'p2',
-          name: 'Striped Rugby Shirt',
-          category: 'last-trends',
-          rating: '4.9',
-          displayWord: 'Trend',
-          price: 64.0,
-          accent: '#18181b',
-          image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80'
-        },
-        {
-          id: 'p3',
-          name: 'Essential Cotton Tee',
-          category: 'cloth',
-          rating: '4.6',
-          displayWord: 'Cloth',
-          price: 34.0,
-          accent: '#d1d5db',
-          image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80'
-        },
-        {
-          id: 'p4',
-          name: 'Studio Knit Set',
-          category: 'women',
-          rating: '4.8',
-          displayWord: 'Women',
-          price: 96.0,
-          accent: '#e5b8c7',
-          image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80'
-        }
+        { id: 'p1', name: 'Light Blue Hoodie', price: 78.0 },
+        { id: 'p2', name: 'Striped Rugby Shirt', price: 64.0 },
+        { id: 'p3', name: 'Essential Cotton Tee', price: 34.0 },
+        { id: 'p4', name: 'Studio Knit Set', price: 96.0 }
       ];
 
       function readStorage(key, fallback) {
@@ -809,13 +735,11 @@
         screen: savedUserName ? 'home' : 'welcome',
         isTransitioning: false,
         tab: 'home',
-        category: 'new-collections',
-        compactGrid: false,
-        query: '',
         userName: savedUserName,
-        selectedSizes: { p1: 'M', p2: 'M', p3: 'L', p4: 'S' },
         favorites: readStorage(STORAGE_KEYS.favorites, []),
-        bag: readStorage(STORAGE_KEYS.bag, [])
+        bag: readStorage(STORAGE_KEYS.bag, []),
+        latestReleaseUrl: DEFAULT_RELEASE_URL,
+        updateAvailable: false
       };
 
       const welcomeScreen = document.getElementById('welcomeScreen');
@@ -824,14 +748,16 @@
       const letsStartBtn = document.getElementById('letsStartBtn');
       const welcomeTypedText = document.getElementById('welcomeTypedText');
 
-      const searchInput = document.getElementById('searchInput');
-      const clearSearchBtn = document.getElementById('clearSearchBtn');
-      const categoryBar = document.getElementById('categoryBar');
-      const productGrid = document.getElementById('productGrid');
-
       const viewHome = document.getElementById('viewHome');
       const viewBag = document.getElementById('viewBag');
       const viewProfile = document.getElementById('viewProfile');
+
+      const updateTitle = document.getElementById('updateTitle');
+      const updateBadge = document.getElementById('updateBadge');
+      const updateStatusText = document.getElementById('updateStatusText');
+      const updateNotesText = document.getElementById('updateNotesText');
+      const checkUpdateBtn = document.getElementById('checkUpdateBtn');
+      const installUpdateBtn = document.getElementById('installUpdateBtn');
 
       const bottomNav = document.getElementById('bottomNav');
       const navGrid = document.getElementById('navGrid');
@@ -883,6 +809,108 @@
             window.AndroidBridge.setLightSystemBars(isLight);
           }
         } catch (_err) {}
+      }
+
+      function getCurrentAppVersion() {
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') {
+            const v = String(window.AndroidBridge.getAppVersion() || '').trim();
+            if (v) return v.replace(/^v/i, '');
+          }
+        } catch (_err) {}
+        return DEFAULT_APP_VERSION;
+      }
+
+      function compareVersions(a, b) {
+        const pa = String(a || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+        const pb = String(b || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+        const len = Math.max(pa.length, pb.length);
+        for (let i = 0; i < len; i++) {
+          const da = pa[i] || 0;
+          const db = pb[i] || 0;
+          if (da > db) return 1;
+          if (da < db) return -1;
+        }
+        return 0;
+      }
+
+      function openExternalUrl(url) {
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === 'function') {
+            window.AndroidBridge.openExternalUrl(url);
+            return;
+          }
+        } catch (_err) {}
+        window.open(url, '_blank', 'noopener');
+      }
+
+      async function checkForAppUpdate(manual) {
+        const currentVersion = getCurrentAppVersion();
+        if (updateBadge) updateBadge.textContent = `v${currentVersion}`;
+        if (updateStatusText) updateStatusText.textContent = 'Buscando actualizaciones...';
+
+        try {
+          const res = await fetch(`https://api.github.com/repos/${APP_REPO}/releases/latest`, {
+            cache: 'no-store'
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const latestTag = String(data.tag_name || '').trim();
+          const latestVersion = latestTag.replace(/^v/i, '') || currentVersion;
+          const apkAsset = Array.isArray(data.assets)
+            ? data.assets.find((a) => String(a.name || '').toLowerCase().endsWith('.apk'))
+            : null;
+          const downloadUrl =
+            (apkAsset && apkAsset.browser_download_url) || data.html_url || DEFAULT_RELEASE_URL;
+          const notes = String(data.body || '').trim() || DEFAULT_RELEASE_NOTES;
+
+          state.latestReleaseUrl = downloadUrl;
+          const hasUpdate = compareVersions(latestVersion, currentVersion) > 0;
+          state.updateAvailable = hasUpdate;
+
+          if (hasUpdate) {
+            if (updateTitle) updateTitle.textContent = 'Instalar nueva versión';
+            if (updateBadge) {
+              updateBadge.textContent = `v${latestVersion} nueva`;
+              updateBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#111214] text-white';
+            }
+            if (updateStatusText) {
+              updateStatusText.textContent = `Versión instalada: v${currentVersion} · Disponible: v${latestVersion}`;
+            }
+            if (updateNotesText) updateNotesText.textContent = notes;
+            if (installUpdateBtn) {
+              installUpdateBtn.textContent = `Instalar nueva versión (v${latestVersion})`;
+              installUpdateBtn.disabled = false;
+            }
+            if (manual) showToast(`Nueva versión v${latestVersion} disponible`);
+          } else {
+            if (updateTitle) updateTitle.textContent = 'Instalar nueva versión';
+            if (updateBadge) {
+              updateBadge.textContent = `v${currentVersion}`;
+              updateBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+            }
+            if (updateStatusText) {
+              updateStatusText.textContent = `Tenés instalada la última versión (v${currentVersion}).`;
+            }
+            if (updateNotesText) updateNotesText.textContent = notes;
+            if (installUpdateBtn) {
+              installUpdateBtn.textContent = `Descargar v${currentVersion} nuevamente`;
+              installUpdateBtn.disabled = false;
+            }
+            if (manual) showToast('Tu app ya está al día');
+          }
+        } catch (_err) {
+          state.latestReleaseUrl = DEFAULT_RELEASE_URL;
+          if (updateStatusText) {
+            updateStatusText.textContent = `Versión instalada: v${currentVersion} · No se pudo comprobar ahora.`;
+          }
+          if (updateNotesText) updateNotesText.textContent = DEFAULT_RELEASE_NOTES;
+          if (installUpdateBtn) {
+            installUpdateBtn.textContent = 'Instalar nueva versión';
+            installUpdateBtn.disabled = false;
+          }
+          if (manual) showToast('No se pudo conectar para buscar actualizaciones');
+        }
       }
 
       function renderGreeting() {
@@ -1003,7 +1031,10 @@
         applyTabIndicator(tabName, false);
 
         if (tabName === 'bag') renderBagTab();
-        if (tabName === 'profile') syncCounters();
+        if (tabName === 'profile') {
+          syncCounters();
+          checkForAppUpdate(false);
+        }
       }
 
       // Arrastre táctil suave del indicador circular entre pestañas
@@ -1190,197 +1221,6 @@
         }, 200);
       }
 
-      function renderCategories() {
-        categoryBar.innerHTML = CATEGORIES.map((cat) => {
-          const active = state.category === cat.id;
-          return `
-            <button
-              type="button"
-              data-cat="${cat.id}"
-              class="cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer ${
-                active
-                  ? 'bg-[#111214] text-white shadow-sm'
-                  : 'bg-white text-[#111214] border border-black/10 hover:bg-[#eef0f3]'
-              }"
-            >
-              ${cat.label}
-            </button>
-          `;
-        }).join('');
-
-        categoryBar.querySelectorAll('.cat-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.category = btn.dataset.cat;
-            setTab('home');
-            renderCategories();
-            renderProducts();
-          });
-        });
-      }
-
-      function getFilteredProducts() {
-        const q = state.query.trim().toLowerCase();
-        return PRODUCTS.filter((item) => {
-          const matchesCat = !state.category || item.category === state.category || q.length > 0;
-          const matchesQuery =
-            !q ||
-            item.name.toLowerCase().includes(q) ||
-            item.category.toLowerCase().includes(q) ||
-            item.displayWord.toLowerCase().includes(q);
-          return matchesCat && matchesQuery;
-        });
-      }
-
-      function renderProducts() {
-        const items = getFilteredProducts();
-        productGrid.className = state.compactGrid
-          ? 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5'
-          : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6';
-
-        if (!items.length) {
-          productGrid.innerHTML = `
-            <div class="col-span-full bg-white rounded-[28px] border border-black/5 p-8 text-center">
-              <p class="font-bold text-[#111214] mb-1">No items found</p>
-              <p class="text-sm text-[#6b7280]">Try another search or category pill.</p>
-            </div>
-          `;
-          return;
-        }
-
-        productGrid.innerHTML = items
-          .map((item) => {
-            const isFav = state.favorites.includes(item.id);
-            const selectedSize = state.selectedSizes[item.id] || 'M';
-
-            return `
-              <article class="relative overflow-hidden rounded-[28px] bg-white border border-black/5 shadow-sm">
-                <div class="relative ${state.compactGrid ? 'h-56' : 'h-[360px] sm:h-[410px]'} w-full overflow-hidden bg-[#dce8f2]">
-                  <img
-                    src="${item.image}"
-                    alt="${item.name}"
-                    class="w-full h-full object-cover object-top"
-                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                  />
-                  <div
-                    class="hidden w-full h-full items-center justify-center text-2xl font-extrabold text-[#111214]"
-                    style="background: linear-gradient(180deg, ${item.accent} 0%, #eef2f6 100%);"
-                  >
-                    ${item.name}
-                  </div>
-
-                  <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/75 via-black/30 to-transparent"></div>
-
-                  <button
-                    type="button"
-                    data-fav="${item.id}"
-                    aria-label="Favorite"
-                    class="fav-btn absolute top-3.5 left-3.5 w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center transition cursor-pointer ${
-                      isFav ? 'text-rose-500' : 'text-[#111214] hover:text-rose-500'
-                    }"
-                  >
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
-                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                    </svg>
-                  </button>
-
-                  <div class="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-full bg-white shadow-sm flex items-center gap-1 text-xs font-bold text-[#111214]">
-                    <span class="text-amber-400">★</span>
-                    <span>${item.rating}</span>
-                  </div>
-
-                  <div class="pointer-events-none absolute inset-x-0 bottom-1 px-3 flex items-end justify-between">
-                    <span class="text-[56px] sm:text-[76px] font-extrabold tracking-tight leading-none text-white select-none">
-                      ${item.displayWord}
-                    </span>
-                  </div>
-                </div>
-
-                <div class="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white">
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                      <h4 class="font-bold text-sm text-[#111214] truncate">${item.name}</h4>
-                      <span class="text-sm font-extrabold text-[#111214]">$${item.price.toFixed(2)}</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 mt-2">
-                      ${SIZES.map((sz) => {
-                        const active = selectedSize === sz;
-                        return `
-                          <button
-                            type="button"
-                            data-product="${item.id}"
-                            data-size="${sz}"
-                            class="size-btn px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
-                              active
-                                ? 'bg-[#111214] text-white'
-                                : 'bg-[#f4f5f7] text-[#111214] hover:bg-[#e5e7eb]'
-                            }"
-                          >
-                            ${sz}
-                          </button>
-                        `;
-                      }).join('')}
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    data-add="${item.id}"
-                    class="add-btn px-5 py-2.5 rounded-full bg-[#111214] hover:bg-[#23252a] text-white text-xs font-semibold transition cursor-pointer shrink-0"
-                  >
-                    Add to Bag
-                  </button>
-                </div>
-              </article>
-            `;
-          })
-          .join('');
-
-        productGrid.querySelectorAll('.fav-btn').forEach((btn) => {
-          btn.addEventListener('click', () => toggleFavorite(btn.dataset.fav));
-        });
-
-        productGrid.querySelectorAll('.size-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.selectedSizes[btn.dataset.product] = btn.dataset.size;
-            renderProducts();
-          });
-        });
-
-        productGrid.querySelectorAll('.add-btn').forEach((btn) => {
-          btn.addEventListener('click', () => addToBag(btn.dataset.add));
-        });
-      }
-
-      function toggleFavorite(productId) {
-        const exists = state.favorites.includes(productId);
-        state.favorites = exists
-          ? state.favorites.filter((id) => id !== productId)
-          : [...state.favorites, productId];
-        writeStorage(STORAGE_KEYS.favorites, state.favorites);
-        syncCounters();
-        renderProducts();
-        showToast(exists ? 'Quitado de favoritos' : 'Guardado en favoritos');
-      }
-
-      function addToBag(productId) {
-        const product = PRODUCTS.find((p) => p.id === productId);
-        if (!product) return;
-        const size = state.selectedSizes[productId] || 'M';
-        const key = `${productId}__${size}`;
-
-        const existing = state.bag.find((entry) => entry.key === key);
-        if (existing) {
-          existing.qty += 1;
-        } else {
-          state.bag.push({ key, id: productId, size, qty: 1 });
-        }
-
-        writeStorage(STORAGE_KEYS.bag, state.bag);
-        syncCounters();
-        if (state.tab === 'bag') renderBagTab();
-        showToast(`Agregaste ${product.name} (${size})`);
-      }
-
       function updateBagQty(key, delta) {
         const entry = state.bag.find((item) => item.key === key);
         if (!entry) return;
@@ -1431,7 +1271,7 @@
           return `
             <div class="py-10 text-center">
               <p class="font-bold text-[#111214] mb-1">Tu bolsa está vacía</p>
-              <p class="text-sm text-[#6b7280]">Elegí un talle y sumá prendas desde Inicio.</p>
+              <p class="text-sm text-[#6b7280]">Todavía no hay prendas agregadas.</p>
             </div>
           `;
         }
@@ -1545,19 +1385,10 @@
       }
 
       document.getElementById('topBagBtn').addEventListener('click', openBagDrawer);
-      document.getElementById('notifBtn').addEventListener('click', () => showToast('No new notifications'));
-
-      document.getElementById('promoShopBtn').addEventListener('click', () => {
-        state.category = 'last-trends';
-        setTab('home');
-        renderCategories();
-        renderProducts();
-        showToast('Code applied: 50% off Last Trends');
-      });
-
-      document.getElementById('gridFilterBtn').addEventListener('click', () => {
-        state.compactGrid = !state.compactGrid;
-        renderProducts();
+      document.getElementById('notifBtn').addEventListener('click', () => showToast('No hay notificaciones nuevas'));
+      checkUpdateBtn.addEventListener('click', () => checkForAppUpdate(true));
+      installUpdateBtn.addEventListener('click', () => {
+        openExternalUrl(state.latestReleaseUrl || DEFAULT_RELEASE_URL);
       });
 
       document.getElementById('closeBagDrawerBtn').addEventListener('click', closeBagDrawer);
@@ -1583,20 +1414,6 @@
         if (e.target === homeScreen && e.propertyName === 'transform' && state.screen === 'home') {
           applyTabIndicator(state.tab, true);
         }
-      });
-
-      searchInput.addEventListener('input', (e) => {
-        state.query = e.target.value;
-        clearSearchBtn.classList.toggle('hidden', !state.query.trim());
-        setTab('home');
-        renderProducts();
-      });
-
-      clearSearchBtn.addEventListener('click', () => {
-        state.query = '';
-        searchInput.value = '';
-        clearSearchBtn.classList.add('hidden');
-        renderProducts();
       });
 
       document.getElementById('clearBagTabBtn').addEventListener('click', clearBag);
@@ -1625,11 +1442,10 @@
         }
         syncSystemBars(state.screen);
         renderGreeting();
-        renderCategories();
-        renderProducts();
         renderBagTab();
         renderBagDrawer();
         syncCounters();
+        checkForAppUpdate(false);
         applyTabIndicator(state.tab, true);
         if (state.screen === 'welcome') startWelcomeTypewriter();
       } catch (_err) {

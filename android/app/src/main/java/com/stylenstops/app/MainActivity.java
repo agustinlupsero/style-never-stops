@@ -1,7 +1,10 @@
 package com.stylenstops.app;
 
 import android.annotation.SuppressLint;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Window;
@@ -83,6 +86,9 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         webView.setWebChromeClient(new WebChromeClient());
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
+            openExternal(url);
+        });
 
         setContentView(webView);
 
@@ -137,6 +143,16 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void openExternal(String url) {
+        if (url == null || url.trim().isEmpty()) return;
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception ignored) {
+        }
+    }
+
     private final class AndroidBridge {
         @JavascriptInterface
         public void setLightSystemBars(final boolean light) {
@@ -149,6 +165,21 @@ public class MainActivity extends AppCompatActivity {
                     webView.setBackgroundColor(Color.parseColor(light ? "#f4f5f7" : "#000000"));
                 }
             });
+        }
+
+        @JavascriptInterface
+        public String getAppVersion() {
+            try {
+                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return info.versionName != null ? info.versionName : "1.2";
+            } catch (Exception ignored) {
+                return "1.2";
+            }
+        }
+
+        @JavascriptInterface
+        public void openExternalUrl(final String url) {
+            runOnUiThread(() -> openExternal(url));
         }
     }
 
